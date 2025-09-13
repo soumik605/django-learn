@@ -28,7 +28,7 @@ class CustomLoginForm(forms.Form):
 
         if email and password:
             # Authenticate with email instead of username
-            from .models import User  # your custom user model
+            from fb.models import User  # your custom user model
             try:
                 user_obj = User.objects.get(email=email)
                 self.user = authenticate(username=user_obj.username, password=password)

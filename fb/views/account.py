@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from fb.forms import CustomLoginForm, OtpForm
+from fb.forms.auth import CustomLoginForm, OtpForm
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 import random
@@ -18,36 +18,36 @@ def login(request):
     return redirect("root")
   
   if request.method == "POST":
-      form = CustomLoginForm(data=request.POST)
-      print(request.POST)
-      print(form)
-      if form.is_valid():
-          user = form.get_user()
-          print(user)
+    form = CustomLoginForm(data=request.POST)
+    print(request.POST)
+    print(form)
+    if form.is_valid():
+      user = form.get_user()
+      print(user)
 
-          otp = str(random.randint(100000, 999999))
-          user.last_otp = otp
-          user.last_otp_sent_at = timezone.now()
-          user.save()
+      otp = str(random.randint(100000, 999999))
+      user.last_otp = otp
+      user.last_otp_sent_at = timezone.now()
+      user.save()
 
-          request.session['otp_user'] = user.email
+      request.session['otp_user'] = user.email
 
-          send_mail(
-              subject="Your Login OTP",
-              message=f"Your OTP is {otp}. It is valid for 5 minutes.",
-              from_email=settings.DEFAULT_FROM_EMAIL,
-              recipient_list=[user.email],
-          )
+      send_mail(
+        subject="Your Login OTP",
+        message=f"Your OTP is {otp}. It is valid for 5 minutes.",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+      )
 
-          messages.success(request, "OTP sent to your email.")
-          
+      messages.success(request, "OTP sent to your email.")
+      
 
-          # auth_login(request, user)
-          return redirect("check_otp")
-      else:
-          messages.error(request, "Invalid email or password")
+      # auth_login(request, user)
+      return redirect("check_otp")
+    else:
+      messages.error(request, "Invalid email or password")
   else:
-      form = CustomLoginForm()
+    form = CustomLoginForm()
 
   return render(request, "fb/account/login.html", {"form": form})
 
