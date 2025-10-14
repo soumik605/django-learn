@@ -2,6 +2,8 @@
 
 {% block content %}
 
-<h1 class="mb-6 text-3xl text-green-800">{{ posts|length }} Posts Found</h1>
+<div class="flex w-full justify-end">
+  {% include "fb/shared/_post_create_modal.html" %}
+</div>
 
 {% endblock content %}
